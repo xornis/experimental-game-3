@@ -10,6 +10,11 @@ public class PlayerParry : MonoBehaviour
     private EnemyAttack enemyAttack;
     private PlayerVisuals playerVisuals;
 
+    private AttackPattern currentAttack;
+    private float currentTargetHitTime;
+    private bool isEnemyAttacking;
+    private bool hasInteractedWithCurrentAttack;
+
     [Inject]
     public void Construct(EnemyAttack enemyAttack, PlayerVisuals playerVisuals)
     {
@@ -22,30 +27,64 @@ public class PlayerParry : MonoBehaviour
         playerInputHandler = GetComponent<PlayerInputHandler>();
     }
 
-    private void OnEnable() => playerInputHandler.Pressed += OnParryPressed;
+    private void OnEnable()
+    {
+        playerInputHandler.Pressed += OnParryPressed;
 
-    private void OnDisable() => playerInputHandler.Pressed -= OnParryPressed;
+        if (enemyAttack != null)
+        {
+            enemyAttack.OnAttackStarted += HandleAttackStarted;
+            enemyAttack.OnAttackEnded += HandleAttackEnded;
+        }
+    }
+
+    private void OnDisable()
+    {
+        playerInputHandler.Pressed -= OnParryPressed;
+
+        if (enemyAttack != null)
+        {
+            enemyAttack.OnAttackStarted -= HandleAttackStarted;
+            enemyAttack.OnAttackEnded -= HandleAttackEnded;
+        }
+    }
+
+    private void HandleAttackStarted(AttackPattern attack, float hitTime)
+    {
+        currentAttack = attack;
+        currentTargetHitTime = hitTime;
+        isEnemyAttacking = true;
+        hasInteractedWithCurrentAttack = false;
+    }
+
+    private void HandleAttackEnded()
+    {
+        isEnemyAttacking = false;
+
+        if (!hasInteractedWithCurrentAttack)
+        {
+            hasInteractedWithCurrentAttack = true;
+            playerVisuals.PlayParryFeedback(ParryQuality.Miss);
+        }
+    }
 
     private void OnParryPressed()
     {
-        if (enemyAttack == null) return;
-        if (enemyAttack.HasBeenParried) return;
-
-        bool isEnemyAttacking = enemyAttack.IsAttackActive || (enemyAttack.TargetHitTime > Time.time && enemyAttack.CurrentActiveAttack.windUpDuration > 0);
-
         if (isEnemyAttacking)
         {
-            ParryQuality quality = ParryTimingEvaluator.Evaluate(enemyAttack.TargetHitTime, enemyAttack.CurrentActiveAttack.totalParryWindow, playerParryDifficulty);
+            if (hasInteractedWithCurrentAttack) return;
+
+            ParryQuality quality = ParryTimingEvaluator.Evaluate(currentTargetHitTime, currentAttack.totalParryWindow, playerParryDifficulty);
 
             if (quality != ParryQuality.Miss)
-                enemyAttack.HasBeenParried = true;
+                hasInteractedWithCurrentAttack = true;
 
             playerVisuals.PlayParryFeedback(quality);
             ProcessResult(quality);
         }
         else
         {
-            playerVisuals.PlayParryFeedback(ParryQuality.Miss);
+            playerVisuals.PlayParryFeedback(ParryQuality.Miss); 
         }
     }
 

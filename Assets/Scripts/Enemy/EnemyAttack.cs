@@ -12,11 +12,8 @@ public class EnemyAttack : MonoBehaviour
 
     private EnemyVisuals enemyVisuals;
 
-    public float TargetHitTime { get; private set; }
-    public bool IsAttackActive { get; private set; }
-    public AttackPattern CurrentActiveAttack { get; private set; }
-
-    public bool HasBeenParried { get; set; }
+    public event Action<AttackPattern, float> OnAttackStarted;
+    public event Action OnAttackEnded;
 
     [Inject] 
     public void Construct(EnemyVisuals enemyVisuals)
@@ -26,12 +23,7 @@ public class EnemyAttack : MonoBehaviour
 
     private void Start()
     {
-        if (attackPatterns == null || attackPatterns.Count == 0)
-        {
-            Debug.LogError("No patterns found!");
-            return;
-        }
-
+        if (attackPatterns == null || attackPatterns.Count == 0) return;
         StartCoroutine(AttackLoopRoutine());
     }
 
@@ -52,24 +44,19 @@ public class EnemyAttack : MonoBehaviour
 
     private IEnumerator ExecuteAttack(AttackPattern attack)
     {
-        CurrentActiveAttack = attack;
-        HasBeenParried = false;
+        float targetHitTime = Time.time + attack.windUpDuration;
 
-        TargetHitTime = Time.time + attack.windUpDuration;
+        OnAttackStarted?.Invoke(attack, targetHitTime);
         enemyVisuals.PlayWindUpAnimation(attack.windUpDuration);
 
         yield return new WaitForSeconds(attack.windUpDuration);
 
-        IsAttackActive = true;
         Debug.Log($"<color=red>Attack: {attack.name}!</color> Window: {attack.totalParryWindow} sec.");
 
         yield return new WaitForSeconds(attack.totalParryWindow);
 
-        IsAttackActive = false;
         enemyVisuals.ResetVisuals();
-
-        if (!HasBeenParried)
-            Debug.Log("<color=red>Parry Quality: Miss</color>");
+        OnAttackEnded?.Invoke();
     }
 }
 
