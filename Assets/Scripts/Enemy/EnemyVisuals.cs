@@ -1,4 +1,4 @@
-using System.Collections;
+using DG.Tweening;
 using UnityEngine;
 
 public class EnemyVisuals : MonoBehaviour
@@ -7,41 +7,33 @@ public class EnemyVisuals : MonoBehaviour
     [SerializeField] private Vector3 startRingScale = new Vector3(3f, 3f, 1f);
     [SerializeField] private Vector3 targetRingScale = new Vector3(1f, 1f, 1f);
 
-    private Coroutine currentAnimateCoroutine;
+    private Tween scaleTween;
 
     private void Start()
     {
         ResetVisuals();
     }
 
+    private void OnDestroy()
+    {
+        scaleTween?.Kill();
+    }
+
     public void PlayWindUpAnimation(float duration)
     {
-        if (currentAnimateCoroutine != null) StopCoroutine(currentAnimateCoroutine);
-        currentAnimateCoroutine = StartCoroutine(AnimateRing(duration));
+        scaleTween?.Kill();
+
+        if (timingRingTransform == null) return;
+
+        timingRingTransform.localScale = startRingScale;
+
+        scaleTween = timingRingTransform.DOScale(targetRingScale, duration).SetEase(Ease.Linear);
     }
 
     public void ResetVisuals()
     {
-        if (currentAnimateCoroutine != null) StopCoroutine(currentAnimateCoroutine);
-        if (timingRingTransform != null) timingRingTransform.localScale = Vector3.zero;
-    }
-
-    private IEnumerator AnimateRing(float duration)
-    {
-        float elapsedTime = 0f;
-
-        while (elapsedTime < duration)
-        {
-            elapsedTime += Time.deltaTime;
-            float t = elapsedTime / duration;
-
-            if (timingRingTransform != null)
-            {
-                timingRingTransform.localScale = Vector3.Lerp(startRingScale, targetRingScale, t);
-            }
-            yield return null;
-        }
-
-        if (timingRingTransform != null) timingRingTransform.localScale = targetRingScale;
+        scaleTween?.Kill();
+        if (timingRingTransform != null)
+            timingRingTransform.localScale = Vector3.zero;
     }
 }

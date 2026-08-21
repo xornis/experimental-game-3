@@ -53,7 +53,6 @@ public class EnemyAttack : MonoBehaviour
         CurrentActiveAttack = attack;
 
         TargetHitTime = Time.time + attack.windUpDuration;
-
         enemyVisuals.PlayWindUpAnimation(attack.windUpDuration);
 
         yield return new WaitForSeconds(attack.windUpDuration);
