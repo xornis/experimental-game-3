@@ -2,9 +2,9 @@ using UnityEngine;
 
 public static class ParryTimingEvaluator
 {
-    public static ParryQuality Evaluate(float hitTime, float totalWindow, float difficulty)
+    public static ParryQuality Evaluate(float hitTime, float pressTime, float totalWindow, float difficulty)
     {
-        float timeDifference = Mathf.Abs(hitTime - Time.time);
+        float timeDifference = Mathf.Abs(hitTime - pressTime);
 
         if (timeDifference > totalWindow)
             return ParryQuality.Miss;

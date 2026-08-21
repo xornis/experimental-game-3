@@ -744,7 +744,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8df60679e69678e438e01e23f337a61b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerParry
-  playerParryDifficulty: 1
+  spamSettings:
+    baseParryDifficulty: 1
+    spamPenalty: 0.5
+    maxDifficulty: 3.5
+    safeClickInterval: 0.4
+    coolingSpeed: 1.5
 --- !u!114 &1772567195
 MonoBehaviour:
   m_ObjectHideFlags: 0
