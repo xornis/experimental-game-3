@@ -1,4 +1,3 @@
-using UnityEditor.Search;
 using UnityEngine;
 using VContainer;
 
@@ -9,11 +8,13 @@ public class PlayerParry : MonoBehaviour
 
     private PlayerInputHandler playerInputHandler;
     private EnemyAttack enemyAttack;
+    private PlayerVisuals playerVisuals;
 
     [Inject]
-    public void Construct(EnemyAttack enemyAttack)
+    public void Construct(EnemyAttack enemyAttack, PlayerVisuals playerVisuals)
     {
         this.enemyAttack = enemyAttack;
+        this.playerVisuals = playerVisuals;
     }
 
     private void Awake()
@@ -39,13 +40,15 @@ public class PlayerParry : MonoBehaviour
             if (quality != ParryQuality.Miss)
                 enemyAttack.HasBeenParried = true;
 
+            playerVisuals.PlayParryFeedback(quality);
             ProcessResult(quality);
         }
         else
         {
-            Debug.Log("No active attack to parry!");
+            playerVisuals.PlayParryFeedback(ParryQuality.Miss);
         }
     }
+
     private void ProcessResult(ParryQuality quality)
     {
         string color = quality switch
