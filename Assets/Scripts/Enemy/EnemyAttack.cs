@@ -2,19 +2,25 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using VContainer;
 
 public class EnemyAttack : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private EnemyVisuals enemyVisuals;
-
     [Header("Attack Patterns")]
     [SerializeField] private List<AttackPattern> attackPatterns;
     [SerializeField] private float timeBetweenAttacks = 2.0f;
 
+    private EnemyVisuals enemyVisuals;
+
     public float TargetHitTime { get; private set; }
     public bool IsAttackActive { get; private set; }
     public AttackPattern CurrentActiveAttack { get; private set; }
+
+    [Inject] 
+    public void Construct(EnemyVisuals enemyVisuals)
+    {
+        this.enemyVisuals = enemyVisuals;
+    }
 
     private void Start()
     {
