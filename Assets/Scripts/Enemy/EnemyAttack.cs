@@ -16,6 +16,8 @@ public class EnemyAttack : MonoBehaviour
     public bool IsAttackActive { get; private set; }
     public AttackPattern CurrentActiveAttack { get; private set; }
 
+    public bool HasBeenParried { get; set; }
+
     [Inject] 
     public void Construct(EnemyVisuals enemyVisuals)
     {
@@ -51,6 +53,7 @@ public class EnemyAttack : MonoBehaviour
     private IEnumerator ExecuteAttack(AttackPattern attack)
     {
         CurrentActiveAttack = attack;
+        HasBeenParried = false;
 
         TargetHitTime = Time.time + attack.windUpDuration;
         enemyVisuals.PlayWindUpAnimation(attack.windUpDuration);
@@ -64,6 +67,9 @@ public class EnemyAttack : MonoBehaviour
 
         IsAttackActive = false;
         enemyVisuals.ResetVisuals();
+
+        if (!HasBeenParried)
+            Debug.Log("<color=red>Parry Quality: Miss</color>");
     }
 }
 
