@@ -28,27 +28,34 @@ public class ParryVisuals : MonoBehaviour
 
     public void PlayParryFeedback(ParryQuality result)
     {
+        PlayFeedback(GetParryColor(result));
+    }
+
+    public void PlayNoParryFeedback()
+    {
+        PlayFeedback(Color.grey);
+    }
+
+    private void PlayFeedback(Color color)
+    {
         if (feedbackSprite == null) return;
 
         feedbackTween?.Kill();
 
-        Color feedbackColor = result switch
-        {
-            ParryQuality.Perfect => Color.cyan,
-            ParryQuality.Great => Color.green,
-            ParryQuality.Okay => Color.yellow,
-            ParryQuality.Bad => new Color(1f, 0.5f, 0f),
-            _ => Color.red 
-        };
-
         feedbackSprite.transform.localScale = Vector3.one;
-        feedbackColor.a = 1f;
-        feedbackSprite.color = feedbackColor;
+
+        color.a = 1f;
+        feedbackSprite.color = color;
 
         Sequence seq = DOTween.Sequence();
 
-        seq.Join(feedbackSprite.transform.DOScale(punchScale, duration).SetEase(Ease.OutQuad));
-        seq.Join(feedbackSprite.DOFade(0f, duration).SetEase(KeepVisibleThenFade()));
+        seq.Join(feedbackSprite.transform
+            .DOScale(punchScale, duration)
+            .SetEase(Ease.OutQuad));
+
+        seq.Join(feedbackSprite
+            .DOFade(0f, duration)
+            .SetEase(KeepVisibleThenFade()));
 
         feedbackTween = seq;
     }
@@ -56,5 +63,18 @@ public class ParryVisuals : MonoBehaviour
     private Ease KeepVisibleThenFade()
     {
         return Ease.InCubic;
+    }
+
+    private Color GetParryColor(ParryQuality result)
+    {
+        return result switch
+        {
+            ParryQuality.Perfect => Color.cyan,
+            ParryQuality.Great => Color.green,
+            ParryQuality.Okay => Color.yellow,
+            ParryQuality.Bad => Color.orange,
+            ParryQuality.Miss => Color.red,
+            _ => Color.gray
+        };
     }
 }

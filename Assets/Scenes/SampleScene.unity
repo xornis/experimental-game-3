@@ -982,11 +982,11 @@ MonoBehaviour:
   attackPatterns:
   - name: Slow
     windUpDuration: 0.9
-    totalParryWindow: 0.5
+    parryWindow: 0.6
     hitRadius: 4
   - name: Fast
     windUpDuration: 0.3
-    totalParryWindow: 0.2
+    parryWindow: 0.2
     hitRadius: 2
   timeBetweenAttacks: 0.5
   playerLayer:

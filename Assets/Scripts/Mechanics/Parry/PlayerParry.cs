@@ -88,29 +88,39 @@ public class PlayerParry : MonoBehaviour
 
     private void HandleParryPressed()
     {
+        if (!IsEnemyAttacking)
+        {
+            parryVisuals.PlayNoParryFeedback();
+            return;
+        }
+
         spamHandler.ProcessClickPenalty();
 
-        if (!IsEnemyAttacking) { parryVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
         if (HasInteractedWithCurrentAttack) { parryVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
 
-        ParryQuality quality = Evaluate(CurrentTargetHitTime, Time.time, CurrentAttack.totalParryWindow, spamHandler.CurrentDifficulty);
+        ParryQuality quality = Evaluate(CurrentTargetHitTime, Time.time, CurrentAttack.parryWindow, spamHandler.CurrentDifficulty);
 
         if (quality != ParryQuality.Miss)
             HasInteractedWithCurrentAttack = true;
 
         parryVisuals.PlayParryFeedback(quality);
+
+        Debug.Log($"Parry Quality: {quality}");
     }
 
-    private ParryQuality Evaluate(float hitTime, float pressTime, float totalWindow, float difficulty)
+    private ParryQuality Evaluate(float hitTime, float perfectPressTime, float parryWindow, float difficulty)
     {
-        float timeDifference = Mathf.Abs(hitTime - pressTime);
+        float timeDifference = hitTime - perfectPressTime;
 
-        if (timeDifference > totalWindow)
+        if (timeDifference < 0f)
             return ParryQuality.Miss;
 
-        float normalizedError = timeDifference / totalWindow;
+        if (timeDifference > parryWindow)
+            return ParryQuality.Miss;
 
-        float scaledError = (float)Mathf.Pow(normalizedError, 1f / difficulty);
+        float normalizedError = timeDifference / parryWindow;
+
+        float scaledError = Mathf.Pow(normalizedError, 1f / difficulty);
 
         int zone = (int)(scaledError * 4);
 

@@ -55,8 +55,6 @@ public class EnemyAttack : MonoBehaviour
 
         CheckPlayerHit(attack);
 
-        yield return new WaitForSeconds(attack.totalParryWindow);
-
         enemyVisuals.ResetVisuals();
         OnAttackEnded?.Invoke();
     }
@@ -94,6 +92,6 @@ public struct AttackPattern
 {
     public string name;
     public float windUpDuration;
-    public float totalParryWindow;
+    public float parryWindow;
     public float hitRadius;
 }
