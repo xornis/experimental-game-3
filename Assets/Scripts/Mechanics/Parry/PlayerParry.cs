@@ -7,9 +7,16 @@ public class PlayerParry : MonoBehaviour
     [SerializeField] private ParrySpamSettings spamSettings;
 
     private PlayerInputHandler playerInputHandler;
+
     private EnemyAttack enemyAttack;
     private PlayerVisuals playerVisuals;
-    private ParryService parryService;
+
+    private ParrySpamHandler spamHandler;
+
+    public AttackPattern CurrentAttack { get; private set; }
+    public float CurrentTargetHitTime { get; private set; }
+    public bool IsEnemyAttacking { get; private set; }
+    public bool HasInteractedWithCurrentAttack { get; private set; }
 
     [Inject]
     public void Construct(EnemyAttack enemyAttack, PlayerVisuals playerVisuals)
@@ -17,7 +24,13 @@ public class PlayerParry : MonoBehaviour
         this.enemyAttack = enemyAttack;
         this.playerVisuals = playerVisuals;
 
-        parryService = new ParryService(spamSettings);
+        spamHandler = new ParrySpamHandler(
+            spamSettings.baseParryDifficulty,
+            spamSettings.spamPenalty,
+            spamSettings.maxDifficulty,
+            spamSettings.safeClickInterval,
+            spamSettings.coolingSpeed
+        );
     }
 
     private void Awake()
@@ -27,7 +40,7 @@ public class PlayerParry : MonoBehaviour
 
     private void OnEnable()
     {
-        playerInputHandler.Pressed += OnParryPressed;
+        playerInputHandler.Pressed += HandleParryPressed;
 
         if (enemyAttack != null)
         {
@@ -38,7 +51,7 @@ public class PlayerParry : MonoBehaviour
 
     private void OnDisable()
     {
-        playerInputHandler.Pressed -= OnParryPressed;
+        playerInputHandler.Pressed -= HandleParryPressed;
 
         if (enemyAttack != null)
         {
@@ -49,39 +62,66 @@ public class PlayerParry : MonoBehaviour
 
     private void Update()
     {
-        parryService.UpdateTick(Time.deltaTime);
+        spamHandler.RecoverDifficulty(Time.deltaTime);
     }
 
     private void HandleAttackStarted(AttackPattern attack, float hitTime)
     {
-        parryService.StartAttack(attack, hitTime);
+        CurrentAttack = attack;
+        CurrentTargetHitTime = hitTime;
+        IsEnemyAttacking = true;
+        HasInteractedWithCurrentAttack = false;
     }
 
     private void HandleAttackEnded()
     {
-        if (parryService.EndAttack())
+        bool wasMissedPassive = !HasInteractedWithCurrentAttack;
+
+        IsEnemyAttacking = false;
+
+        if (wasMissedPassive)
+        {
+            HasInteractedWithCurrentAttack = true;
             playerVisuals.PlayParryFeedback(ParryQuality.Miss);
+        }
     }
 
-    private void OnParryPressed()
+    private void HandleParryPressed()
     {
-        ParryQuality quality = parryService.ExecuteParry();
+        spamHandler.ProcessClickPenalty();
+
+        if (!IsEnemyAttacking) { playerVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
+        if (HasInteractedWithCurrentAttack) { playerVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
+
+        ParryQuality quality = Evaluate(CurrentTargetHitTime, Time.time, CurrentAttack.totalParryWindow, spamHandler.CurrentDifficulty);
+
+        if (quality != ParryQuality.Miss)
+            HasInteractedWithCurrentAttack = true;
 
         playerVisuals.PlayParryFeedback(quality);
-        ProcessParryQuality(quality);
     }
 
-    private void ProcessParryQuality(ParryQuality quality)
+    private ParryQuality Evaluate(float hitTime, float pressTime, float totalWindow, float difficulty)
     {
-        string color = quality switch
-        {
-            ParryQuality.Perfect => "cyan",
-            ParryQuality.Great => "green",
-            ParryQuality.Okay => "yellow",
-            ParryQuality.Bad => "orange",
-            _ => "red"
-        };
+        float timeDifference = Mathf.Abs(hitTime - pressTime);
 
-        Debug.Log($"<color={color}>Parry Quality: {quality}</color>");
+        if (timeDifference > totalWindow)
+            return ParryQuality.Miss;
+
+        float normalizedError = timeDifference / totalWindow;
+
+        float scaledError = (float)Mathf.Pow(normalizedError, 1f / difficulty);
+
+        int zone = (int)(scaledError * 4);
+
+        return zone switch
+        {
+            0 => ParryQuality.Perfect,
+            1 => ParryQuality.Great,
+            2 => ParryQuality.Okay,
+            _ => ParryQuality.Bad
+        };
     }
 }
+
+public enum ParryQuality { Miss, Bad, Okay, Great, Perfect }
