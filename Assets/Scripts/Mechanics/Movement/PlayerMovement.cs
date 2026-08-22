@@ -1,17 +1,15 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(PlayerInputHandler))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("Movement Settings")]
+    [SerializeField] private Rigidbody2D rb;
     [SerializeField] private float moveSpeed = 5f;
 
-    private Rigidbody2D rb;
     private PlayerInputHandler playerInputHandler;
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
         playerInputHandler = GetComponent<PlayerInputHandler>();
     }
 

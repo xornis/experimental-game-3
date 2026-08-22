@@ -7,7 +7,7 @@ public class GameLifetimeScope : LifetimeScope
     [SerializeField] private EnemyVisuals enemyVisuals;
     [SerializeField] private EnemyAttack enemyAttack;
     [SerializeField] private PlayerParry playerParry;
-    [SerializeField] private PlayerVisuals playerVisuals;
+    [SerializeField] private ParryVisuals playerVisuals;
 
     protected override void Configure(IContainerBuilder builder)
     {

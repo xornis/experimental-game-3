@@ -10,6 +10,8 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private List<AttackPattern> attackPatterns;
     [SerializeField] private float timeBetweenAttacks = 2.0f;
 
+    [SerializeField] private LayerMask playerLayer;
+
     private EnemyVisuals enemyVisuals;
 
     public event Action<AttackPattern, float> OnAttackStarted;
@@ -51,12 +53,39 @@ public class EnemyAttack : MonoBehaviour
 
         yield return new WaitForSeconds(attack.windUpDuration);
 
-        Debug.Log($"<color=red>Attack: {attack.name}!</color> Window: {attack.totalParryWindow} sec.");
+        CheckPlayerHit(attack);
 
         yield return new WaitForSeconds(attack.totalParryWindow);
 
         enemyVisuals.ResetVisuals();
         OnAttackEnded?.Invoke();
+    }
+
+    private void CheckPlayerHit(AttackPattern attack)
+    {
+        Vector2 attackPosition = transform.position;
+
+        Collider2D hit = Physics2D.OverlapCircle(
+            attackPosition,
+            attack.hitRadius,
+            playerLayer
+        );
+
+        if (hit == null)
+            return;
+
+        PlayerParry parry = hit.GetComponentInParent<PlayerParry>();
+
+        if (parry == null)
+            return;
+
+        Debug.Log("Player hit by attack: " + attack.name);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, attackPatterns.Count > 0 ? attackPatterns[0].hitRadius : 0f);
     }
 }
 
@@ -66,4 +95,5 @@ public struct AttackPattern
     public string name;
     public float windUpDuration;
     public float totalParryWindow;
+    public float hitRadius;
 }

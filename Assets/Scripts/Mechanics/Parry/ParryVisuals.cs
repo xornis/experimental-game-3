@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-public class PlayerVisuals : MonoBehaviour
+public class ParryVisuals : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer feedbackSprite;
 

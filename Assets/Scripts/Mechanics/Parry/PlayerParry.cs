@@ -9,7 +9,7 @@ public class PlayerParry : MonoBehaviour
     private PlayerInputHandler playerInputHandler;
 
     private EnemyAttack enemyAttack;
-    private PlayerVisuals playerVisuals;
+    private ParryVisuals parryVisuals;
 
     private ParrySpamHandler spamHandler;
 
@@ -19,10 +19,10 @@ public class PlayerParry : MonoBehaviour
     public bool HasInteractedWithCurrentAttack { get; private set; }
 
     [Inject]
-    public void Construct(EnemyAttack enemyAttack, PlayerVisuals playerVisuals)
+    public void Construct(EnemyAttack enemyAttack, ParryVisuals parryVisuals)
     {
         this.enemyAttack = enemyAttack;
-        this.playerVisuals = playerVisuals;
+        this.parryVisuals = parryVisuals;
 
         spamHandler = new ParrySpamHandler(
             spamSettings.baseParryDifficulty,
@@ -82,7 +82,7 @@ public class PlayerParry : MonoBehaviour
         if (wasMissedPassive)
         {
             HasInteractedWithCurrentAttack = true;
-            playerVisuals.PlayParryFeedback(ParryQuality.Miss);
+            parryVisuals.PlayParryFeedback(ParryQuality.Miss);
         }
     }
 
@@ -90,15 +90,15 @@ public class PlayerParry : MonoBehaviour
     {
         spamHandler.ProcessClickPenalty();
 
-        if (!IsEnemyAttacking) { playerVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
-        if (HasInteractedWithCurrentAttack) { playerVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
+        if (!IsEnemyAttacking) { parryVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
+        if (HasInteractedWithCurrentAttack) { parryVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
 
         ParryQuality quality = Evaluate(CurrentTargetHitTime, Time.time, CurrentAttack.totalParryWindow, spamHandler.CurrentDifficulty);
 
         if (quality != ParryQuality.Miss)
             HasInteractedWithCurrentAttack = true;
 
-        playerVisuals.PlayParryFeedback(quality);
+        parryVisuals.PlayParryFeedback(quality);
     }
 
     private ParryQuality Evaluate(float hitTime, float pressTime, float totalWindow, float difficulty)
