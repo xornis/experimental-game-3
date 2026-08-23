@@ -10,17 +10,14 @@ public class EnemyAttack : MonoBehaviour
     [SerializeField] private List<AttackPattern> attackPatterns;
     [SerializeField] private float timeBetweenAttacks = 2.0f;
 
-    [SerializeField] private LayerMask playerLayer;
-
     private EnemyVisuals enemyVisuals;
-
-    public event Action<AttackPattern, float> OnAttackStarted;
-    public event Action OnAttackEnded;
+    private AttackResolver attackResolver;
 
     [Inject] 
-    public void Construct(EnemyVisuals enemyVisuals)
+    public void Construct(EnemyVisuals enemyVisuals, AttackResolver attackResolver)
     {
         this.enemyVisuals = enemyVisuals;
+        this.attackResolver = attackResolver;
     }
 
     private void Start()
@@ -48,36 +45,15 @@ public class EnemyAttack : MonoBehaviour
     {
         float targetHitTime = Time.time + attack.windUpDuration;
 
-        OnAttackStarted?.Invoke(attack, targetHitTime);
+        attackResolver.StartAttack(attack, targetHitTime);
         enemyVisuals.PlayWindUpAnimation(attack.windUpDuration);
 
         yield return new WaitForSeconds(attack.windUpDuration);
 
-        CheckPlayerHit(attack);
+        attackResolver.CheckPlayerHit(attack, transform.position);
 
         enemyVisuals.ResetVisuals();
-        OnAttackEnded?.Invoke();
-    }
-
-    private void CheckPlayerHit(AttackPattern attack)
-    {
-        Vector2 attackPosition = transform.position;
-
-        Collider2D hit = Physics2D.OverlapCircle(
-            attackPosition,
-            attack.hitRadius,
-            playerLayer
-        );
-
-        if (hit == null)
-            return;
-
-        PlayerParry parry = hit.GetComponentInParent<PlayerParry>();
-
-        if (parry == null)
-            return;
-
-        Debug.Log("Player hit by attack: " + attack.name);
+        attackResolver.EndAttack();
     }
 
     private void OnDrawGizmosSelected()

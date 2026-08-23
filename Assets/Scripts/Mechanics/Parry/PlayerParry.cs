@@ -8,20 +8,15 @@ public class PlayerParry : MonoBehaviour
 
     private PlayerInputHandler playerInputHandler;
 
-    private EnemyAttack enemyAttack;
+    private AttackResolver attackResolver;
     private ParryVisuals parryVisuals;
 
     private ParrySpamHandler spamHandler;
 
-    public AttackPattern CurrentAttack { get; private set; }
-    public float CurrentTargetHitTime { get; private set; }
-    public bool IsEnemyAttacking { get; private set; }
-    public bool HasInteractedWithCurrentAttack { get; private set; }
-
     [Inject]
-    public void Construct(EnemyAttack enemyAttack, ParryVisuals parryVisuals)
+    public void Construct(AttackResolver attackResolver, ParryVisuals parryVisuals)
     {
-        this.enemyAttack = enemyAttack;
+        this.attackResolver = attackResolver;
         this.parryVisuals = parryVisuals;
 
         spamHandler = new ParrySpamHandler(
@@ -41,23 +36,11 @@ public class PlayerParry : MonoBehaviour
     private void OnEnable()
     {
         playerInputHandler.Pressed += HandleParryPressed;
-
-        if (enemyAttack != null)
-        {
-            enemyAttack.OnAttackStarted += HandleAttackStarted;
-            enemyAttack.OnAttackEnded += HandleAttackEnded;
-        }
     }
 
     private void OnDisable()
     {
         playerInputHandler.Pressed -= HandleParryPressed;
-
-        if (enemyAttack != null)
-        {
-            enemyAttack.OnAttackStarted -= HandleAttackStarted;
-            enemyAttack.OnAttackEnded -= HandleAttackEnded;
-        }
     }
 
     private void Update()
@@ -65,30 +48,9 @@ public class PlayerParry : MonoBehaviour
         spamHandler.RecoverDifficulty(Time.deltaTime);
     }
 
-    private void HandleAttackStarted(AttackPattern attack, float hitTime)
-    {
-        CurrentAttack = attack;
-        CurrentTargetHitTime = hitTime;
-        IsEnemyAttacking = true;
-        HasInteractedWithCurrentAttack = false;
-    }
-
-    private void HandleAttackEnded()
-    {
-        bool wasMissedPassive = !HasInteractedWithCurrentAttack;
-
-        IsEnemyAttacking = false;
-
-        if (wasMissedPassive)
-        {
-            HasInteractedWithCurrentAttack = true;
-            parryVisuals.PlayParryFeedback(ParryQuality.Miss);
-        }
-    }
-
     private void HandleParryPressed()
     {
-        if (!IsEnemyAttacking)
+        if (!attackResolver.IsEnemyAttacking)
         {
             parryVisuals.PlayNoParryFeedback();
             return;
@@ -96,12 +58,12 @@ public class PlayerParry : MonoBehaviour
 
         spamHandler.ProcessClickPenalty();
 
-        if (HasInteractedWithCurrentAttack) { parryVisuals.PlayParryFeedback(ParryQuality.Miss); return; }
+        if (attackResolver.PlayerHasInteractedWithCurrentAttack) 
+            return;
 
-        ParryQuality quality = Evaluate(CurrentTargetHitTime, Time.time, CurrentAttack.parryWindow, spamHandler.CurrentDifficulty);
+        ParryQuality quality = Evaluate(attackResolver.CurrentTargetHitTime, Time.time, attackResolver.CurrentAttack.parryWindow, spamHandler.CurrentDifficulty);
 
-        if (quality != ParryQuality.Miss)
-            HasInteractedWithCurrentAttack = true;
+        attackResolver.RegisterParryAttempt();
 
         parryVisuals.PlayParryFeedback(quality);
 

@@ -517,6 +517,7 @@ MonoBehaviour:
   enemyAttack: {fileID: 1973821628}
   playerParry: {fileID: 1772567194}
   playerVisuals: {fileID: 1982431563}
+  attackResolver: {fileID: 0}
 --- !u!4 &1253397491
 Transform:
   m_ObjectHideFlags: 0
@@ -989,9 +990,6 @@ MonoBehaviour:
     parryWindow: 0.2
     hitRadius: 2
   timeBetweenAttacks: 0.5
-  playerLayer:
-    serializedVersion: 2
-    m_Bits: 64
 --- !u!4 &1973821630
 Transform:
   m_ObjectHideFlags: 0

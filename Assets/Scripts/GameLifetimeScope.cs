@@ -8,6 +8,7 @@ public class GameLifetimeScope : LifetimeScope
     [SerializeField] private EnemyAttack enemyAttack;
     [SerializeField] private PlayerParry playerParry;
     [SerializeField] private ParryVisuals playerVisuals;
+    [SerializeField] private AttackResolver attackResolver;
 
     protected override void Configure(IContainerBuilder builder)
     {
@@ -15,5 +16,6 @@ public class GameLifetimeScope : LifetimeScope
         builder.RegisterComponent(enemyAttack);
         builder.RegisterComponent(playerParry);
         builder.RegisterComponent(playerVisuals);
+        builder.RegisterComponent(attackResolver);
     }
 }
