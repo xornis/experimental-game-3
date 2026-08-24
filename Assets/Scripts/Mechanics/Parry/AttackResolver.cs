@@ -1,13 +1,18 @@
 using UnityEngine;
 
-public class AttackResolver : MonoBehaviour
+public class AttackResolver 
 {
-    [SerializeField] private LayerMask playerLayer;
+    private readonly LayerMask playerLayer;
 
     public AttackPattern CurrentAttack { get; private set; }
     public float CurrentTargetHitTime { get; private set; }
     public bool IsEnemyAttacking { get; private set; }
     public bool PlayerHasInteractedWithCurrentAttack { get; private set; }
+
+    public AttackResolver(LayerMask playerLayer)
+    {
+        this.playerLayer = playerLayer;
+    }
 
     public void StartAttack(AttackPattern attack, float targetHitTime)
     {
