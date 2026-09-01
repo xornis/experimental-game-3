@@ -4,10 +4,15 @@ using UnityEngine;
 
 public class GameLifetimeScope : LifetimeScope
 {
-    [SerializeField] private EnemyVisuals enemyVisuals;
-    [SerializeField] private EnemyAttack enemyAttack;
+    [Header("For Player")]
+    [SerializeField] private PlayerInputHandler playerInputHandler;
+    [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private PlayerParry playerParry;
     [SerializeField] private ParryVisuals playerVisuals;
+
+    [Header("For Enemy")]
+    [SerializeField] private EnemyVisuals enemyVisuals;
+    [SerializeField] private EnemyAttack enemyAttack;
 
     [Header("For Attack Resolver")]
     [SerializeField] private LayerMask playerLayer;
@@ -15,10 +20,13 @@ public class GameLifetimeScope : LifetimeScope
 
     protected override void Configure(IContainerBuilder builder)
     {
-        builder.RegisterComponent(enemyVisuals);
-        builder.RegisterComponent(enemyAttack);
+        builder.RegisterComponent(playerInputHandler);
+        builder.RegisterComponent(playerMovement);
         builder.RegisterComponent(playerParry);
         builder.RegisterComponent(playerVisuals);
+
+        builder.RegisterComponent(enemyVisuals);
+        builder.RegisterComponent(enemyAttack);
 
         builder.Register<AttackResolver>(container => new (playerLayer, playerHealth, enemyHealth), Lifetime.Scoped);
     }

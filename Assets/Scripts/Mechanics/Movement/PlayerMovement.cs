@@ -1,17 +1,12 @@
 using UnityEngine;
+using VContainer;
 
-[RequireComponent(typeof(PlayerInputHandler))]
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private float moveSpeed = 5f;
 
-    private PlayerInputHandler playerInputHandler;
-
-    private void Awake()
-    {
-        playerInputHandler = GetComponent<PlayerInputHandler>();
-    }
+    [Inject] private PlayerInputHandler playerInputHandler;
 
     private void FixedUpdate()
     {
