@@ -10,16 +10,10 @@ public class HealthBar : MonoBehaviour
     private void Update()
     {
         ApplyHealth();
-        MoveHealthBar();
     }
 
     private void ApplyHealth()
     {
         fill.fillAmount = (float)health.CurrentHealth / health.MaxHealth;
-    }
-
-    private void MoveHealthBar()
-    {
-        transform.position = body.position + new Vector3(0f, 1f, 0f);
     }
 }
