@@ -56,10 +56,13 @@ public class AttackResolver
 
     private void ApplyDamage()
     {
-        if (PlayerHasInteractedWithCurrentAttack)
-            enemyHealth.TakeDamage(CalculateParryAttackDamage());
-        else
+        if (!PlayerHasInteractedWithCurrentAttack || currentPlayerParryQuality == ParryQuality.Miss)
+        {
             playerHealth.TakeDamage(10);
+            return;
+        }
+
+        enemyHealth.TakeDamage(CalculateParryAttackDamage());
     }
 
     private int CalculateParryAttackDamage()
