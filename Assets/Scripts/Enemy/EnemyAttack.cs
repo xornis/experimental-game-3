@@ -14,7 +14,7 @@ public class EnemyAttack : MonoBehaviour
     private AttackResolver attackResolver;
 
     [Inject] 
-    public void Construct(EnemyVisuals enemyVisuals, AttackResolver attackResolver)
+    private void Construct(EnemyVisuals enemyVisuals, AttackResolver attackResolver)
     {
         this.enemyVisuals = enemyVisuals;
         this.attackResolver = attackResolver;

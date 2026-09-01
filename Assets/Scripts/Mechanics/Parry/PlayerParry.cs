@@ -17,7 +17,7 @@ public class PlayerParry : MonoBehaviour
     private ParrySpamHandler spamHandler;
 
     [Inject]
-    public void Construct(AttackResolver attackResolver, ParryVisuals parryVisuals)
+    private void Construct(AttackResolver attackResolver, ParryVisuals parryVisuals)
     {
         this.attackResolver = attackResolver;
         this.parryVisuals = parryVisuals;
