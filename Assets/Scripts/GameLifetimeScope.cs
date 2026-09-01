@@ -9,7 +9,9 @@ public class GameLifetimeScope : LifetimeScope
     [SerializeField] private PlayerParry playerParry;
     [SerializeField] private ParryVisuals playerVisuals;
 
+    [Header("For Attack Resolver")]
     [SerializeField] private LayerMask playerLayer;
+    [SerializeField] private Health playerHealth, enemyHealth;
 
     protected override void Configure(IContainerBuilder builder)
     {
@@ -18,6 +20,6 @@ public class GameLifetimeScope : LifetimeScope
         builder.RegisterComponent(playerParry);
         builder.RegisterComponent(playerVisuals);
 
-        builder.Register<AttackResolver>(container => new (playerLayer), Lifetime.Scoped);
+        builder.Register<AttackResolver>(container => new (playerLayer, playerHealth, enemyHealth), Lifetime.Scoped);
     }
 }

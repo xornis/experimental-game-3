@@ -9,9 +9,15 @@ public class AttackResolver
     public bool IsEnemyAttacking { get; private set; }
     public bool PlayerHasInteractedWithCurrentAttack { get; private set; }
 
-    public AttackResolver(LayerMask playerLayer)
+    private Health playerHealth, enemyHealth;
+    private ParryQuality currentPlayerParryQuality;
+    private int baseParryDamage;
+
+    public AttackResolver(LayerMask playerLayer, Health playerHealth, Health enemyHealth)
     {
         this.playerLayer = playerLayer;
+        this.playerHealth = playerHealth;
+        this.enemyHealth = enemyHealth;
     }
 
     public void StartAttack(AttackPattern attack, float targetHitTime)
@@ -22,9 +28,16 @@ public class AttackResolver
         PlayerHasInteractedWithCurrentAttack = false;
     }
 
-    public void RegisterParryAttempt()
+    public void RegisterParryAttempt(ParryQuality quality, int parryDamage)
     {
         PlayerHasInteractedWithCurrentAttack = true;
+        currentPlayerParryQuality = quality;
+        baseParryDamage = parryDamage;
+    }
+
+    public void EndAttack()
+    {
+        IsEnemyAttacking = false;
     }
 
     public void CheckPlayerHit(AttackPattern attack, Vector2 attackPosition)
@@ -38,18 +51,33 @@ public class AttackResolver
         if (hit == null)
             return;
 
-        if (PlayerHasInteractedWithCurrentAttack)
-        {
-            Debug.Log("Attack was parried!");
-        }
-        else
-        {
-            Debug.Log("Player was hit!");
-        }
+        ApplyDamage();
     }
 
-    public void EndAttack()
+    private void ApplyDamage()
     {
-        IsEnemyAttacking = false;
+        if (PlayerHasInteractedWithCurrentAttack)
+            enemyHealth.TakeDamage(CalculateParryAttackDamage());
+        else
+            playerHealth.TakeDamage(10);
+    }
+
+    private int CalculateParryAttackDamage()
+    {
+        float multiplier = MultiplierByParryQuality(currentPlayerParryQuality);
+
+        return Mathf.RoundToInt(multiplier * baseParryDamage);
+    }
+
+    private float MultiplierByParryQuality(ParryQuality quality)
+    {
+        return quality switch
+        {
+            ParryQuality.Perfect => 2f,
+            ParryQuality.Great => 1.5f,
+            ParryQuality.Okay => 1f,
+            ParryQuality.Bad => 0.5f,
+            _ => 0f
+        };
     }
 }

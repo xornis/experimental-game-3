@@ -14,6 +14,13 @@ public class Health : MonoBehaviour
     public void TakeDamage(int damage)
     {
         currentHealth -= damage;
-        Debug.Log($"Current health {currentHealth} of entity {gameObject.name}");
+
+        if (currentHealth <= 0)
+        {
+            gameObject.SetActive(false);
+            Debug.Log($"{gameObject.name} dead");
+        }
+        else
+            Debug.Log($"Current health <color=green>{currentHealth}</color> of entity <color=white>{gameObject.name}</color>, <color=red>{damage}</color> damage was dealt");
     }
 }
