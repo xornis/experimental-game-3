@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class Health : MonoBehaviour
@@ -10,6 +11,8 @@ public class Health : MonoBehaviour
     public int MaxHealth => maxHealth;
     public int LastDamage { get; private set; }
 
+    public event Action<int> Damaged;
+
     private void Awake()
     {
         currentHealth = maxHealth;
@@ -19,6 +22,8 @@ public class Health : MonoBehaviour
     {
         LastDamage = damage;
         currentHealth -= damage;
+
+        Damaged?.Invoke(damage);
 
         Kill();
     }

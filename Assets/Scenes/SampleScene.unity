@@ -1331,6 +1331,7 @@ GameObject:
   - component: {fileID: 1772567195}
   - component: {fileID: 1772567194}
   - component: {fileID: 1772567200}
+  - component: {fileID: 1772567201}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1399,7 +1400,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7615bbf8ab299244c96db4d95c6c4333, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 100
+  maxHealth: 1000
+--- !u!114 &1772567201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772567193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daf9a5801334ef14bb206f5c62132e4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthVisuals
+  spriteRenderer: {fileID: 1378081607}
+  impactScale: {x: 1, y: -1, z: 1}
+  impactDuration: 0.15
+  recoveryDuration: 0.15
+  maxRotation: 90
+  impactEase: 23
 --- !u!1 &1809623306
 GameObject:
   m_ObjectHideFlags: 0
@@ -1577,6 +1596,7 @@ GameObject:
   - component: {fileID: 1973821630}
   - component: {fileID: 1973821628}
   - component: {fileID: 1973821631}
+  - component: {fileID: 1973821632}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -1637,6 +1657,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
+--- !u!114 &1973821632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1973821627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daf9a5801334ef14bb206f5c62132e4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthVisuals
+  spriteRenderer: {fileID: 659124377}
+  impactScale: {x: 1.25, y: 0.8, z: 1}
+  impactDuration: 0.04
+  recoveryDuration: 0.12
+  maxRotation: 25
+  impactEase: 6
 --- !u!1 &1982431561
 GameObject:
   m_ObjectHideFlags: 0
