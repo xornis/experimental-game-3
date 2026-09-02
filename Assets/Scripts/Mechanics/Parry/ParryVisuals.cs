@@ -6,7 +6,8 @@ public class ParryVisuals : MonoBehaviour
     [SerializeField] private SpriteRenderer feedbackSprite;
 
     [Header("Visual Settings")]
-    [SerializeField] private Vector3 punchScale = new Vector3(1.8f, 1.8f, 1f);
+    [SerializeField] private Vector3 parryPunchScale;
+    [SerializeField] private Vector3 safeParryPunchScale;
     [SerializeField] private float duration = 0.25f;
 
     private Tween feedbackTween;
@@ -28,20 +29,20 @@ public class ParryVisuals : MonoBehaviour
 
     public void PlayParryFeedback(ParryQuality result)
     {
-        PlayFeedback(GetParryColor(result));
+        PlayFeedback(GetParryColor(result), parryPunchScale);
     }
 
     public void PlaySafeParryFeedback(SafeParryResult result)
     {
-        PlayFeedback(GetSafeParryColor(result));
+        PlayFeedback(GetSafeParryColor(result), safeParryPunchScale);
     }
 
     public void PlayNoParryFeedback()
     {
-        PlayFeedback(Color.grey);
+        PlayFeedback(Color.grey, parryPunchScale);
     }
 
-    private void PlayFeedback(Color color)
+    private void PlayFeedback(Color color, Vector3 punchScale)
     {
         if (feedbackSprite == null) return;
 
