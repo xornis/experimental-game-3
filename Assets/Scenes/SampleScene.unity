@@ -1357,6 +1357,7 @@ MonoBehaviour:
     safeClickInterval: 0.4
     coolingSpeed: 1.5
   baseParryDamage: 10
+  parryWindowRatio: 0.3
 --- !u!114 &1772567195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1596,13 +1597,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
   attackPatterns:
   - name: Slow
-    windUpDuration: 0.9
-    parryWindow: 0.4
+    windUpDuration: 1.2
     hitRadius: 3
   - name: Fast
     windUpDuration: 0.6
-    parryWindow: 0.4
     hitRadius: 2
+  - name: Faster
+    windUpDuration: 0.4
+    hitRadius: 1.5
   timeBetweenAttacks: 0.5
 --- !u!4 &1973821630
 Transform:

@@ -8,6 +8,7 @@ public class PlayerParry : MonoBehaviour
 
     [Header("Parry Settings")]
     [SerializeField, Min(0)] private int baseParryDamage = 10;
+    [SerializeField] private float parryWindowRatio = 0.1f;
 
     private PlayerInputHandler playerInputHandler;
 
@@ -64,7 +65,7 @@ public class PlayerParry : MonoBehaviour
         if (attackResolver.PlayerHasInteractedWithCurrentAttack) 
             return;
 
-        ParryQuality quality = Evaluate(attackResolver.CurrentTargetHitTime, Time.time, attackResolver.CurrentAttack.parryWindow, spamHandler.CurrentDifficulty);
+        ParryQuality quality = Evaluate(attackResolver.CurrentTargetHitTime, Time.time, attackResolver.CurrentAttack.windUpDuration * parryWindowRatio, spamHandler.CurrentDifficulty);
 
         attackResolver.RegisterParryAttempt(quality, baseParryDamage);
 

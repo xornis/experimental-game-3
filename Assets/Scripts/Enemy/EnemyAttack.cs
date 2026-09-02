@@ -62,6 +62,5 @@ public struct AttackPattern
 {
     public string name;
     public float windUpDuration;
-    public float parryWindow;
     public float hitRadius;
 }
