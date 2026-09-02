@@ -46,7 +46,7 @@ public class EnemyAttack : MonoBehaviour
         float targetHitTime = Time.time + attack.windUpDuration;
 
         attackResolver.StartAttack(attack, targetHitTime);
-        enemyVisuals.PlayWindUpAnimation(attack.windUpDuration);
+        enemyVisuals.PlayWindUpAnimation(attack);
 
         yield return new WaitForSeconds(attack.windUpDuration);
 
@@ -54,12 +54,6 @@ public class EnemyAttack : MonoBehaviour
 
         enemyVisuals.ResetVisuals();
         attackResolver.EndAttack();
-    }
-
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, attackPatterns.Count > 0 ? attackPatterns[0].hitRadius : 0f);
     }
 }
 

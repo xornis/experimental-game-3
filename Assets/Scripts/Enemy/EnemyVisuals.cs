@@ -4,8 +4,8 @@ using UnityEngine;
 public class EnemyVisuals : MonoBehaviour
 {
     [SerializeField] private Transform timingRingTransform;
-    [SerializeField] private Vector3 startRingScale = new Vector3(3f, 3f, 1f);
-    [SerializeField] private Vector3 targetRingScale = new Vector3(1f, 1f, 1f);
+    [SerializeField] private Transform attackRingTransform;
+    [SerializeField] private Vector3 startRingScale = new Vector3(1f, 1f, 1f);
 
     private Tween scaleTween;
 
@@ -19,21 +19,26 @@ public class EnemyVisuals : MonoBehaviour
         scaleTween?.Kill();
     }
 
-    public void PlayWindUpAnimation(float duration)
+    public void PlayWindUpAnimation(AttackPattern attack)
     {
         scaleTween?.Kill();
 
-        if (timingRingTransform == null) return;
+        Vector3 ringScale = new Vector3(attack.hitRadius * 2f, attack.hitRadius * 2f, 1f);
 
         timingRingTransform.localScale = startRingScale;
+        attackRingTransform.localScale = ringScale;
 
-        scaleTween = timingRingTransform.DOScale(targetRingScale, duration).SetEase(Ease.Linear);
+        scaleTween = timingRingTransform.DOScale(ringScale, attack.windUpDuration).SetEase(Ease.Linear);
     }
 
     public void ResetVisuals()
     {
         scaleTween?.Kill();
+
         if (timingRingTransform != null)
             timingRingTransform.localScale = Vector3.zero;
+
+        if (attackRingTransform != null)
+            attackRingTransform.localScale = Vector3.zero;
     }
 }
