@@ -65,18 +65,28 @@ public class PlayerParry : MonoBehaviour
 
         float timing = EvaluateCurrentAttackTiming();
 
-        if (!attackResolver.IsPlayerInAttackRange(body.transform.position))
+        if (!attackResolver.IsPlayerInAttackRange(body.position))
         {
-            SafeParryResult safeParryResult = EvaluateSafeResult(timing);
-            parryVisuals.PlaySafeParryFeedback(safeParryResult);
+            HandleSafeParry(timing);
             return;
         }
 
+        HandleParry(timing);
+    }
+
+    private void HandleParry(float timing)
+    {
         ParryQuality quality = EvaluateQuality(timing);
 
         attackResolver.RegisterParryAttempt(quality, baseParryDamage);
 
         parryVisuals.PlayParryFeedback(quality);
+    }
+
+    private void HandleSafeParry(float timing)
+    {
+        SafeParryResult result = EvaluateSafeResult(timing);
+        parryVisuals.PlaySafeParryFeedback(result);
     }
 
     private float EvaluateCurrentAttackTiming()

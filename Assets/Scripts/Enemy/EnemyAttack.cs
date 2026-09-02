@@ -47,7 +47,7 @@ public class EnemyAttack : MonoBehaviour
     {
         float targetHitTime = Time.time + attack.windUpDuration;
 
-        attackResolver.StartAttack(attack, targetHitTime, body.transform.position);
+        attackResolver.StartAttack(attack, targetHitTime, body.position);
         enemyVisuals.PlayWindUpAnimation(attack);
 
         yield return new WaitForSeconds(attack.windUpDuration);
