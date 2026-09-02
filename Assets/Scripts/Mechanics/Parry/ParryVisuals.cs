@@ -31,6 +31,11 @@ public class ParryVisuals : MonoBehaviour
         PlayFeedback(GetParryColor(result));
     }
 
+    public void PlaySafeParryFeedback(SafeParryResult result)
+    {
+        PlayFeedback(GetSafeParryColor(result));
+    }
+
     public void PlayNoParryFeedback()
     {
         PlayFeedback(Color.grey);
@@ -77,4 +82,11 @@ public class ParryVisuals : MonoBehaviour
             _ => Color.gray
         };
     }
+
+    private Color GetSafeParryColor(SafeParryResult result) => result switch
+    {
+        SafeParryResult.Success => Color.darkGreen,
+        SafeParryResult.Failure => Color.darkRed,
+        _ => Color.gray
+    };
 }

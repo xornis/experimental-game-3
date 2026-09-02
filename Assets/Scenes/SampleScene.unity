@@ -769,7 +769,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
   m_Color: {r: 0.509434, g: 0, b: 0, a: 1}
@@ -1134,7 +1134,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1230,7 +1230,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1350,6 +1350,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8df60679e69678e438e01e23f337a61b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerParry
+  body: {fileID: 1378081606}
   spamSettings:
     baseParryDifficulty: 1
     spamPenalty: 0.5
@@ -1595,6 +1596,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c38c5ddf271ffb4d9271695f35bcf20, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
+  body: {fileID: 659124376}
+  timeBetweenAttacks: 0.5
   attackPatterns:
   - name: Slow
     windUpDuration: 1.2
@@ -1605,7 +1608,6 @@ MonoBehaviour:
   - name: Faster
     windUpDuration: 0.4
     hitRadius: 1.5
-  timeBetweenAttacks: 0.5
 --- !u!4 &1973821630
 Transform:
   m_ObjectHideFlags: 0

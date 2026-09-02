@@ -4,6 +4,7 @@ using VContainer;
 [RequireComponent(typeof(PlayerInputHandler))]
 public class PlayerParry : MonoBehaviour
 {
+    [SerializeField] private Transform body;
     [SerializeField] private ParrySpamSettings spamSettings;
 
     [Header("Parry Settings")]
@@ -54,41 +55,46 @@ public class PlayerParry : MonoBehaviour
 
     private void HandleParryPressed()
     {
+        spamHandler.ProcessClickPenalty();
+
         if (!attackResolver.IsEnemyAttacking)
         {
             parryVisuals.PlayNoParryFeedback();
             return;
         }
 
-        spamHandler.ProcessClickPenalty();
+        float timing = EvaluateCurrentAttackTiming();
 
-        if (attackResolver.PlayerHasInteractedWithCurrentAttack) 
+        if (!attackResolver.IsPlayerInAttackRange(body.transform.position))
+        {
+            SafeParryResult safeParryResult = EvaluateSafeResult(timing);
+            parryVisuals.PlaySafeParryFeedback(safeParryResult);
             return;
+        }
 
-        ParryQuality quality = Evaluate(attackResolver.CurrentTargetHitTime, Time.time, attackResolver.CurrentAttack.windUpDuration * parryWindowRatio, spamHandler.CurrentDifficulty);
+        ParryQuality quality = EvaluateQuality(timing);
 
         attackResolver.RegisterParryAttempt(quality, baseParryDamage);
 
         parryVisuals.PlayParryFeedback(quality);
-
-        Debug.Log($"Parry Quality: {quality}");
     }
 
-    private ParryQuality Evaluate(float hitTime, float perfectPressTime, float parryWindow, float difficulty)
+    private float EvaluateCurrentAttackTiming()
     {
-        float timeDifference = hitTime - perfectPressTime;
+        return EvaluateTiming(
+            attackResolver.CurrentTargetHitTime,
+            Time.time,
+            attackResolver.CurrentAttack.windUpDuration * parryWindowRatio,
+            spamHandler.CurrentDifficulty);
+    }
 
-        if (timeDifference < 0f)
+    private ParryQuality EvaluateQuality(float timing)
+    {
+        if (timing < 0f)
             return ParryQuality.Miss;
 
-        if (timeDifference > parryWindow)
-            return ParryQuality.Miss;
-
-        float normalizedError = timeDifference / parryWindow;
-
-        float scaledError = Mathf.Pow(normalizedError, 1f / difficulty);
-
-        int zone = (int)(scaledError * 4);
+        int zoneCount = EnumCount<ParryQuality>() - 1;
+        int zone = Mathf.Min((int)(timing * zoneCount), zoneCount - 1);
 
         return zone switch
         {
@@ -98,6 +104,30 @@ public class PlayerParry : MonoBehaviour
             _ => ParryQuality.Bad
         };
     }
+
+    private SafeParryResult EvaluateSafeResult(float timing)
+    {
+        ParryQuality quality = EvaluateQuality(timing);
+
+        return quality == ParryQuality.Miss
+            ? SafeParryResult.Failure
+            : SafeParryResult.Success;
+    }
+
+    private float EvaluateTiming(float hitTime, float perfectPressTime, float parryWindow, float difficulty)
+    {
+        float timeDifference = hitTime - perfectPressTime;
+
+        if (timeDifference < 0f || timeDifference > parryWindow)
+            return -1f;
+
+        float normalizedError = timeDifference / parryWindow;
+
+        return Mathf.Pow(normalizedError, 1f / difficulty);
+    }
+
+    private int EnumCount<T>() where T : System.Enum => System.Enum.GetNames(typeof(T)).Length;
 }
 
 public enum ParryQuality { Miss, Bad, Okay, Great, Perfect }
+public enum SafeParryResult { Success, Failure }

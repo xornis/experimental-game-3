@@ -6,6 +6,8 @@ public class AttackResolver
 
     public AttackPattern CurrentAttack { get; private set; }
     public float CurrentTargetHitTime { get; private set; }
+    public Vector2 CurrentAttackPosition { get; private set; }
+
     public bool IsEnemyAttacking { get; private set; }
     public bool PlayerHasInteractedWithCurrentAttack { get; private set; }
 
@@ -20,10 +22,12 @@ public class AttackResolver
         this.enemyHealth = enemyHealth;
     }
 
-    public void StartAttack(AttackPattern attack, float targetHitTime)
+    public void StartAttack(AttackPattern attack, float targetHitTime, Vector2 attackPosition)
     {
         CurrentAttack = attack;
         CurrentTargetHitTime = targetHitTime;
+        CurrentAttackPosition = attackPosition;
+
         IsEnemyAttacking = true;
         PlayerHasInteractedWithCurrentAttack = false;
     }
@@ -40,11 +44,11 @@ public class AttackResolver
         IsEnemyAttacking = false;
     }
 
-    public void CheckPlayerHit(AttackPattern attack, Vector2 attackPosition)
+    public void CheckPlayerHit()
     {
         Collider2D hit = Physics2D.OverlapCircle(
-            attackPosition,
-            attack.hitRadius,
+            CurrentAttackPosition,
+            CurrentAttack.hitRadius,
             playerLayer
         );
 
@@ -52,6 +56,12 @@ public class AttackResolver
             return;
 
         ApplyDamage();
+    }
+
+    public bool IsPlayerInAttackRange(Vector2 playerPosition)
+    {
+        float distance = Vector2.Distance(playerPosition, CurrentAttackPosition);
+        return distance <= CurrentAttack.hitRadius;
     }
 
     private void ApplyDamage()

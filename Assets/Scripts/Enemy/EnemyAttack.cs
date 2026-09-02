@@ -6,9 +6,11 @@ using VContainer;
 
 public class EnemyAttack : MonoBehaviour
 {
-    [Header("Attack Patterns")]
-    [SerializeField] private List<AttackPattern> attackPatterns;
+    [SerializeField] private Transform body;
+
     [SerializeField] private float timeBetweenAttacks = 2.0f;
+
+    [SerializeField] private List<AttackPattern> attackPatterns;
 
     private EnemyVisuals enemyVisuals;
     private AttackResolver attackResolver;
@@ -45,12 +47,12 @@ public class EnemyAttack : MonoBehaviour
     {
         float targetHitTime = Time.time + attack.windUpDuration;
 
-        attackResolver.StartAttack(attack, targetHitTime);
+        attackResolver.StartAttack(attack, targetHitTime, body.transform.position);
         enemyVisuals.PlayWindUpAnimation(attack);
 
         yield return new WaitForSeconds(attack.windUpDuration);
 
-        attackResolver.CheckPlayerHit(attack, transform.position);
+        attackResolver.CheckPlayerHit();
 
         enemyVisuals.ResetVisuals();
         attackResolver.EndAttack();
