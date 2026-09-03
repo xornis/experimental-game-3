@@ -7,14 +7,18 @@ public class HealthVisuals : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Header("Impact Settings")]
-    [SerializeField] private Vector3 impactScale = new Vector3(1f, -1f, 1f);
-    [SerializeField] private float impactDuration = 0.1f;
-    [SerializeField] private float recoveryDuration = 0.1f;
-    [SerializeField] private float maxRotation = 45f;
+    [SerializeField, Range(0f, 2f)] private float maxScaleChange = 0.5f;
+    [SerializeField] private float maxRotation = 25f;
+    [SerializeField] private float impactDuration = 0.15f;
     [SerializeField] private Ease impactEase = Ease.InElastic;
+    [SerializeField] private bool useScaleChange = true;
+    [SerializeField] private bool useRotateChange = true;
+    [SerializeField] private bool useColorChange = true;
 
     private Color originalColor;
-    private Tween impactTween;
+    private Tween scaleTween;
+    private Tween rotateTween;
+    private Tween colorTween;
 
     private Health health;
 
@@ -39,7 +43,9 @@ public class HealthVisuals : MonoBehaviour
 
     private void OnDestroy()
     {
-        impactTween?.Kill();
+        scaleTween?.Kill();
+        rotateTween?.Kill();
+        colorTween?.Kill();
     }
 
     private void HandleDamage(int damage)
@@ -49,51 +55,77 @@ public class HealthVisuals : MonoBehaviour
 
     private void PlayDamageFeedback(int damage)
     {
-        PlayImpact();
+        PlayImpact(damage);
     }
 
-    private void PlayImpact()
+    private void PlayImpact(int damage)
     {
-        impactTween?.Kill();
+        ResetVisuals();
 
-        VisualTransform.localScale = Vector3.one;
-        VisualTransform.localRotation = Quaternion.identity;
-        spriteRenderer.color = originalColor;
+        if (useScaleChange) PlayScale(damage);
+        if (useRotateChange) PlayRotate(damage);
+        if (useColorChange) PlayColor();
+    }
 
+    private void PlayScale(int damage)
+    {
+        float squash = CalculateImpactChange(damage, maxScaleChange);
+
+        InvertImpact(squash);
+
+        Vector3 scale = new Vector3(1f + squash, 1f - squash, 1f);
+
+        scaleTween = VisualTransform
+            .DOScale(scale, impactDuration)
+            .SetEase(impactEase)
+            .SetLoops(2, LoopType.Yoyo);
+    }
+
+    private void PlayRotate(int damage)
+    {
+        float rotation = CalculateImpactChange(damage, maxRotation);
+
+        InvertImpact(rotation);
+
+        rotateTween = VisualTransform
+            .DORotate(
+                new Vector3(0f, 0f, rotation),
+                impactDuration)
+            .SetEase(impactEase)
+            .SetLoops(2, LoopType.Yoyo);
+    }
+
+    private void PlayColor()
+    {
         Color invertedColor = new Color(
             1f - originalColor.r,
             1f - originalColor.g,
             1f - originalColor.b);
 
-        float rotation = Random.Range(-maxRotation, maxRotation);
+        spriteRenderer.color = invertedColor;
 
-        impactTween = DOTween.Sequence()
-            .Append(spriteRenderer.DOColor(
-                invertedColor,
-                0f))
-            .Append(
-                VisualTransform.DOScale(
-                    impactScale,
-                    impactDuration)
-                .SetEase(impactEase))
-            .Join(
-                VisualTransform.DORotate(
-                    new Vector3(rotation, rotation, rotation),
-                    impactDuration)
-                .SetEase(impactEase))
-            .Join(
-                spriteRenderer.DOColor(
-                    originalColor,
-                    impactDuration))
-            .Append(
-                VisualTransform.DOScale(
-                    Vector3.one,
-                    recoveryDuration)
-                .SetEase(impactEase))
-            .Join(
-                VisualTransform.DORotate(
-                    Vector3.zero,
-                    recoveryDuration)
-                .SetEase(impactEase));
+        colorTween = spriteRenderer.DOColor(originalColor, impactDuration);
+    }
+
+    private float CalculateImpactChange(int damage, float maxImpact)
+    {
+        float damageRatio = (float)damage / health.MaxHealth;
+        return Mathf.Sqrt(damageRatio) * maxImpact;
+    }
+
+    private void InvertImpact(float impact)
+    {
+        if (Random.value < 0.5f) impact *= -1f;
+    }
+
+    private void ResetVisuals()
+    {
+        scaleTween?.Kill();
+        rotateTween?.Kill();
+        colorTween?.Kill();
+
+        VisualTransform.localScale = Vector3.one;
+        VisualTransform.localRotation = Quaternion.identity;
+        spriteRenderer.color = originalColor;
     }
 }
